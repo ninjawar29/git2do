@@ -5,7 +5,9 @@ from supabase import create_client, Client
 from datetime import date, timedelta
 from dotenv import load_dotenv
 
+# Load .env, then fall back to .env.example (for container environments)
 load_dotenv()
+load_dotenv(".env.example", override=False)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-in-production")
@@ -13,12 +15,24 @@ app.secret_key = os.environ.get("SECRET_KEY", "change-this-in-production")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+_supabase_client: Client | None = None
+
+
+def get_supabase() -> Client:
+    """Return the global Supabase client, creating it on first use."""
+    global _supabase_client
+    if _supabase_client is None:
+        url = os.environ.get("SUPABASE_URL") or SUPABASE_URL
+        key = os.environ.get("SUPABASE_KEY") or SUPABASE_KEY
+        if not url or not key:
+            raise RuntimeError("SUPABASE_URL and SUPABASE_KEY must be set in .env")
+        _supabase_client = create_client(url, key)
+    return _supabase_client
 
 
 def get_db():
     """Return a supabase client authenticated with the current user's token."""
-    client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    client = get_supabase()
     if "access_token" in session:
         client.postgrest.auth(session["access_token"])
     return client
@@ -47,7 +61,7 @@ def login():
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
     try:
-        resp = supabase.auth.sign_in_with_password({"email": email, "password": password})
+        resp = get_supabase().auth.sign_in_with_password({"email": email, "password": password})
         if resp.session:
             session["user"] = {
                 "id": resp.user.id,
@@ -72,14 +86,14 @@ def register():
     password = request.form.get("password", "")
 
     try:
-        resp = supabase.auth.sign_up({
+        resp = get_supabase().auth.sign_up({
             "email": email,
             "password": password,
             "options": {"data": {"name": name}},
         })
         if resp.user:
             # Auto-login
-            login_resp = supabase.auth.sign_in_with_password({"email": email, "password": password})
+            login_resp = get_supabase().auth.sign_in_with_password({"email": email, "password": password})
             if login_resp.session:
                 session["user"] = {
                     "id": login_resp.user.id,
