@@ -1,0 +1,52 @@
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Today's Tasks</h2>
+      <p class="panel-date">{{ today }}</p>
+    </div>
+    <div class="task-count">
+      <span id="count-done">{{ todos | selectattr('completed') | list | length }}</span>
+      /
+      <span id="count-total">{{ todos | length }}</span>
+      done
+    </div>
+  </div>
+
+  <!-- Add todo form -->
+  <form hx-post="/todos"
+        hx-target="#todo-list"
+        hx-swap="afterbegin"
+        hx-on::after-request="this.reset(); updateCount();"
+        class="add-form">
+    <input type="text"
+           name="title"
+           placeholder="Add a new task…"
+           autocomplete="off"
+           required
+           class="add-input" />
+    <button type="submit" class="btn btn-primary">Add</button>
+  </form>
+
+  <!-- Todo list -->
+  <ul id="todo-list" class="todo-list">
+    {% for todo in todos %}
+      {% include "partials/todo_item.html" %}
+    {% endfor %}
+    {% if not todos %}
+      <li class="empty-state" id="empty-msg">
+        <span>No tasks yet — add one above!</span>
+      </li>
+    {% endif %}
+  </ul>
+</div>
+
+<script>
+  function updateCount() {
+    const items = document.querySelectorAll('.todo-item');
+    const done  = document.querySelectorAll('.todo-item.done');
+    document.getElementById('count-total').textContent = items.length;
+    document.getElementById('count-done').textContent  = done.length;
+    const empty = document.getElementById('empty-msg');
+    if (empty) empty.style.display = items.length ? 'none' : '';
+  }
+</script>

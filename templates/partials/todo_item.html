@@ -1,0 +1,26 @@
+<li id="todo-{{ todo.id }}" class="todo-item {% if todo.completed %}done{% endif %}">
+  <button class="todo-check"
+          hx-patch="/todos/{{ todo.id }}/toggle"
+          hx-target="#todo-{{ todo.id }}"
+          hx-swap="outerHTML"
+          hx-on::after-request="updateCount()"
+          aria-label="Toggle complete">
+    {% if todo.completed %}
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg>
+    {% else %}
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+    {% endif %}
+  </button>
+
+  <span class="todo-title">{{ todo.title }}</span>
+
+  <button class="todo-delete"
+          hx-delete="/todos/{{ todo.id }}"
+          hx-target="#todo-{{ todo.id }}"
+          hx-swap="outerHTML"
+          hx-confirm="Delete this task?"
+          hx-on::after-request="updateCount()"
+          aria-label="Delete task">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+  </button>
+</li>
