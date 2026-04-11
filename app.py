@@ -45,11 +45,15 @@ def login_required(f):
 def index():
     if "user" in session:
         return redirect(url_for("dashboard"))
-    return render_template("index.html")
+    return render_template("landing.html")
 
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "GET":
+        if "user" in session:
+            return redirect(url_for("dashboard"))
+        return render_template("index.html")
     email    = request.form.get("email", "").strip()
     password = request.form.get("password", "")
     try:
