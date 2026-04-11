@@ -68,7 +68,12 @@ def login():
             session["refresh_token"] = resp.session.refresh_token
             return redirect(url_for("dashboard"))
     except Exception as e:
-        return render_template("index.html", error=str(e))
+        msg = str(e)
+        if "Invalid login credentials" in msg or "invalid_credentials" in msg:
+            msg = "Incorrect email or password. If you just registered, confirm your email first (or ask your admin to disable email confirmation in Supabase)."
+        elif "Email not confirmed" in msg:
+            msg = "Please confirm your email address before logging in. Check your inbox for a confirmation link."
+        return render_template("index.html", error=msg)
     return render_template("index.html", error="Login failed — check your credentials.")
 
 
@@ -89,21 +94,32 @@ def register():
             "options": {"data": {"name": name}},
         })
         if resp.user:
-            login_resp = sb.auth.sign_in_with_password({"email": email, "password": password})
-            if login_resp.session:
-                session["user"] = {
-                    "id":    login_resp.user.id,
-                    "email": login_resp.user.email,
-                    "name":  name,
-                }
-                session["access_token"]  = login_resp.session.access_token
-                session["refresh_token"] = login_resp.session.refresh_token
-                return redirect(url_for("dashboard"))
+            # Try immediate login (works when email confirmation is disabled)
+            try:
+                login_resp = sb.auth.sign_in_with_password({"email": email, "password": password})
+                if login_resp.session:
+                    session["user"] = {
+                        "id":    login_resp.user.id,
+                        "email": login_resp.user.email,
+                        "name":  name,
+                    }
+                    session["access_token"]  = login_resp.session.access_token
+                    session["refresh_token"] = login_resp.session.refresh_token
+                    return redirect(url_for("dashboard"))
+            except Exception:
+                # Email confirmation required — tell the user clearly
+                return render_template(
+                    "register.html",
+                    success="Account created! Check your inbox for a confirmation email, then sign in."
+                )
     except Exception as e:
-        return render_template("register.html", error=str(e))
+        msg = str(e)
+        if "already registered" in msg or "already been registered" in msg or "User already registered" in msg:
+            msg = "An account with this email already exists. Try signing in instead."
+        return render_template("register.html", error=msg)
 
     return render_template("register.html",
-                           success="Account created! Check your email to confirm, then log in.")
+                           success="Account created! Check your inbox for a confirmation email, then sign in.")
 
 
 @app.route("/logout")

@@ -1,49 +1,56 @@
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <h2 class="panel-title">Today's Tasks</h2>
-      <p class="panel-date">{{ today }}</p>
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-4">
+
+    <!-- Header -->
+    <div class="d-flex align-items-start justify-content-between mb-4 gap-3 flex-wrap">
+      <div>
+        <h4 class="fw-bold mb-1">Today's Tasks</h4>
+        <p class="text-muted small mb-0">{{ today }}</p>
+      </div>
+      <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3 py-2" style="font-size:.85rem;">
+        <span id="count-done">{{ todos | selectattr('completed') | list | length }}</span>
+        /
+        <span id="count-total">{{ todos | length }}</span>
+        done
+      </span>
     </div>
-    <div class="task-count">
-      <span id="count-done">{{ todos | selectattr('completed') | list | length }}</span>
-      /
-      <span id="count-total">{{ todos | length }}</span>
-      done
-    </div>
+
+    <!-- Add form -->
+    <form hx-post="/todos"
+          hx-target="#todo-list"
+          hx-swap="afterbegin"
+          hx-on::after-request="this.reset(); updateCount();"
+          class="d-flex gap-2 mb-4">
+      <input type="text"
+             name="title"
+             placeholder="Add a new task…"
+             autocomplete="off"
+             required
+             class="form-control form-control-lg rounded-3" />
+      <button type="submit" class="btn btn-primary btn-lg px-4 rounded-3 fw-semibold text-nowrap">
+        Add
+      </button>
+    </form>
+
+    <!-- Todo list -->
+    <ul id="todo-list" class="list-unstyled d-flex flex-column gap-2 mb-0">
+      {% for todo in todos %}
+        {% include "partials/todo_item.html" %}
+      {% endfor %}
+      {% if not todos %}
+        <li id="empty-msg" class="text-center text-muted py-5 small">
+          No tasks yet — add one above!
+        </li>
+      {% endif %}
+    </ul>
+
   </div>
-
-  <!-- Add todo form -->
-  <form hx-post="/todos"
-        hx-target="#todo-list"
-        hx-swap="afterbegin"
-        hx-on::after-request="this.reset(); updateCount();"
-        class="add-form">
-    <input type="text"
-           name="title"
-           placeholder="Add a new task…"
-           autocomplete="off"
-           required
-           class="add-input" />
-    <button type="submit" class="btn btn-primary">Add</button>
-  </form>
-
-  <!-- Todo list -->
-  <ul id="todo-list" class="todo-list">
-    {% for todo in todos %}
-      {% include "partials/todo_item.html" %}
-    {% endfor %}
-    {% if not todos %}
-      <li class="empty-state" id="empty-msg">
-        <span>No tasks yet — add one above!</span>
-      </li>
-    {% endif %}
-  </ul>
 </div>
 
 <script>
   function updateCount() {
     const items = document.querySelectorAll('.todo-item');
-    const done  = document.querySelectorAll('.todo-item.done');
+    const done  = document.querySelectorAll('.todo-item.is-done');
     document.getElementById('count-total').textContent = items.length;
     document.getElementById('count-done').textContent  = done.length;
     const empty = document.getElementById('empty-msg');

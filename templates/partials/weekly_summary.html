@@ -1,63 +1,71 @@
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <h2 class="panel-title">Weekly Summary</h2>
-      <p class="panel-date">Last 7 days</p>
-    </div>
-    <div class="week-total-badge">
-      <span>{{ completed_all }} / {{ total_all }} completed</span>
-    </div>
-  </div>
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-4">
 
-  <!-- Overall progress bar -->
-  <div class="overall-progress">
-    <div class="progress-bar">
-      <div class="progress-fill"
-           style="width: {{ ((completed_all / total_all) * 100)|int if total_all else 0 }}%">
+    <!-- Header -->
+    <div class="d-flex align-items-start justify-content-between mb-4 gap-3 flex-wrap">
+      <div>
+        <h4 class="fw-bold mb-1">Weekly Summary</h4>
+        <p class="text-muted small mb-0">Last 7 days</p>
       </div>
+      <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3 py-2" style="font-size:.85rem;">
+        {{ completed_all }} / {{ total_all }} completed
+      </span>
     </div>
-    <span class="progress-label">
-      {% if total_all %}
-        {{ ((completed_all / total_all) * 100)|int }}% overall completion
-      {% else %}
-        No tasks this week
-      {% endif %}
-    </span>
-  </div>
 
-  <!-- Day-by-day breakdown -->
-  <div class="days-grid">
-    {% for day in days %}
-    <div class="day-card {% if day.is_today %}today{% endif %}">
-      <div class="day-header">
-        <div>
-          <span class="day-name">{{ day.label }}</span>
-          {% if day.is_today %}<span class="today-badge">Today</span>{% endif %}
-          <span class="day-date">{{ day.sublabel }}</span>
+    <!-- Overall progress -->
+    <div class="mb-4">
+      <div class="progress rounded-pill mb-1" style="height:10px;">
+        <div class="progress-bar bg-primary rounded-pill"
+             style="width:{{ ((completed_all / total_all) * 100)|int if total_all else 0 }}%">
         </div>
-        <span class="day-count">
-          {% if day.total %}{{ day.completed }}/{{ day.total }}{% else %}–{% endif %}
-        </span>
       </div>
+      <small class="text-muted">
+        {% if total_all %}
+          {{ ((completed_all / total_all) * 100)|int }}% overall completion this week
+        {% else %}
+          No tasks logged this week yet
+        {% endif %}
+      </small>
+    </div>
 
-      {% if day.total %}
-        <div class="progress-bar slim">
-          <div class="progress-fill {% if day.percent == 100 %}full{% endif %}"
-               style="width: {{ day.percent }}%"></div>
+    <!-- Day-by-day breakdown -->
+    <div class="d-flex flex-column gap-3">
+      {% for day in days %}
+      <div class="day-card rounded-3 p-3 border {% if day.is_today %}day-today{% endif %}">
+
+        <div class="d-flex align-items-center justify-content-between mb-2 gap-2 flex-wrap">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-semibold">{{ day.label }}</span>
+            {% if day.is_today %}
+              <span class="badge bg-primary rounded-pill" style="font-size:.7rem;">Today</span>
+            {% endif %}
+            <span class="text-muted small">{{ day.sublabel }}</span>
+          </div>
+          <span class="text-muted fw-semibold small">
+            {% if day.total %}{{ day.completed }}/{{ day.total }}{% else %}–{% endif %}
+          </span>
         </div>
 
-        <ul class="day-todo-list">
-          {% for todo in day.todos %}
-          <li class="day-todo {% if todo.completed %}done{% endif %}">
-            <span class="day-todo-dot"></span>
-            {{ todo.title }}
-          </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="day-empty">No tasks</p>
-      {% endif %}
+        {% if day.total %}
+          <div class="progress rounded-pill mb-2" style="height:6px;">
+            <div class="progress-bar {% if day.percent == 100 %}bg-success{% else %}bg-primary{% endif %} rounded-pill"
+                 style="width:{{ day.percent }}%"></div>
+          </div>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+            {% for todo in day.todos %}
+            <li class="d-flex align-items-center gap-2 small {% if todo.completed %}text-muted{% endif %}">
+              <span class="day-dot {% if todo.completed %}bg-success{% else %}bg-primary{% endif %} rounded-circle flex-shrink-0"></span>
+              <span {% if todo.completed %}style="text-decoration:line-through;"{% endif %}>{{ todo.title }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small fst-italic mb-0">No tasks this day</p>
+        {% endif %}
+
+      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
+
   </div>
 </div>
